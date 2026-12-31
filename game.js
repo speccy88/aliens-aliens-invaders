@@ -38,9 +38,16 @@
   const prefsKey = 'aliens-invaders.v2.settings';
   const petsKey = 'aliens-invaders.v2.pets';
   const scoreKey = 'aliens-invaders.v2.best';
-  const prefs = {count:24, style:'modern', wing:null, difficulty:'normal', boss:true, auto:isTouch, sound:true,
+  const prefs = {count:24, style:'arcade', scheme:'varied', wing:null, difficulty:'normal', boss:true, auto:isTouch, sound:true,
     reduced:matchMedia('(prefers-reduced-motion: reduce)').matches, ...read(prefsKey, {})};
+  // Use the new generator once for returning players. A later explicit
+  // style choice survives reloads along with the previous game preferences.
+  if (!prefs.retroEnabled || !['arcade','classic','mixed','modern'].includes(prefs.style)) {
+    prefs.style = 'arcade';
+    prefs.retroEnabled = true;
+  }
   if (![18,20,24,28,32,35,40].includes(prefs.count)) prefs.count = 24;
+  if (!['varied','rows','green'].includes(prefs.scheme)) prefs.scheme = 'varied';
   const levels = {chill:'Détente',normal:'Arcade',onslaught:'Assaut'};
   if (!Object.hasOwn(levels,prefs.difficulty)) prefs.difficulty = 'normal';
   let best = Number(read(scoreKey,0)) || 0;
@@ -130,13 +137,19 @@
   panel.onclick = e => {if (e.target === panel) close();};
   $('close').onclick = $('understood').onclick = close;
   $('help').onclick = () => open('guide','Comment jouer');
+  function showPaletteOptions() {
+    $('paletteOptions').hidden = $('style').value !== 'arcade';
+  }
+  $('style').onchange = showPaletteOptions;
   all('.config').forEach(btn => btn.onclick = () => {
-    for (const id of ['count','style','difficulty']) $(id).value = prefs[id];
+    for (const id of ['count','style','scheme','difficulty']) $(id).value = prefs[id];
     for (const id of ['boss','auto','reduced']) $(id).checked = prefs[id];
+    showPaletteOptions();
     open('settings','Réglages');
   });
   $('apply').onclick = () => {
-    const change = prefs.style !== $('style').value;
+    const change = prefs.style !== $('style').value || prefs.scheme !== $('scheme').value;
+    prefs.scheme = $('scheme').value;
     prefs.style = $('style').value;
     prefs.count = Number($('count').value);
     prefs.difficulty = $('difficulty').value;
@@ -179,12 +192,13 @@
   }
   function drawFleet(t) {
     for (const [index,item] of displayed.entries()) {
-      const pose = prefs.reduced ? 0 : Math.floor(t / 460 + index * .16) % 2;
+      const offset = item.sprite.style === 'arcade' ? Math.floor(index / board.cols) * .12 : index * .16;
+      const pose = prefs.reduced ? 0 : Math.floor(t / 430 + offset) % 2;
       if (item.pose !== pose) drawPet(item.canvas,item.sprite,item.pose = pose);
     }
   }
   function buildBoard() {
-    board = generateBoard(prefs.count,prefs.style);
+    board = generateBoard(prefs.count,prefs.style,prefs.scheme);
     const fleet = $('formation');
     fleet.style.setProperty('--cols',board.cols);
     fleet.style.setProperty('--rows',board.rows);
@@ -445,6 +459,7 @@
       return;
     }
     if (mode === 'home') {
+      if (!e.repeat && e.code === 'KeyG') {e.preventDefault();$('generate').click();}
       if (!e.repeat && e.code === 'Enter' && e.target === document.body) {e.preventDefault();begin('new');}
       return;
     }

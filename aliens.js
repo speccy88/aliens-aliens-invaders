@@ -1,4 +1,4 @@
-// A sprite's 14-character code stores a palette header and 32 base-5 cells.
+// A 14-character code stores a palette and either cells or retro sprite traits.
 // The right half is mirrored. The second frame and name are derived locally.
 (() => {
   'use strict';
@@ -48,7 +48,8 @@
   const firstNew = 3 * legacy.length;
 
   // New 8×8 designs use a main colour, a highlight and a shadow.
-  // Append palettes only. Reordering them would change existing pets.
+  // Headers 432–455 identify these palettes. Retro codes start at 456.
+  // Preserve this order and range for previously adopted pets.
   const colours = [
     ['#30e8fa', '#c3ffff', '#148dde'],
     ['#bb87ff', '#ffe2ff', '#7643ea'],
@@ -150,7 +151,150 @@
     return result;
   }
 
+  // Rétro: a small grammar of mirrored body parts. Each digit is the
+  // distance from the centre of the sprite, in pixels. A row contains
+  // only the occupied distances. Arms and legs have two articulated poses.
+  const shells = [
+    [2,3,4,4,5,3,2], [3,4,5,5,5,4,3], [1,3,4,5,4,3,3], [2,4,4,4,4,4,2],
+    [0,2,3,4,5,5,3], [3,3,5,4,4,3,2], [2,3,3,4,4,3,2], [3,4,5,5,4,3,2],
+    [1,2,4,5,5,4,4], [4,4,4,5,4,4,3], [0,2,3,4,4,3,2], [2,4,5,4,5,4,2],
+  ];
+  const crowns = [
+    '5 4 3 2 12', '3 34 3 3 23', '0 01 012 0123 01234',
+    '4 4 45 34 23', '. . 012 0123 01234', '01 0 0 01 012',
+    '. 6 45 34 23', '24 24 234 2 12', '. 3 23 0123 01234',
+    '23 23 2 2 2', '. . . 01 012', '1 12 23 34 234',
+    '5 56 5 45 234', '. 0 02 012 0123', '6 5 45 34 23',
+    '0 03 023 0123 0123'
+  ];
+  // The anchors on rows 6–9 touch the core, even on the narrowest body.
+  const arms = [
+    ['. . . . 345 56 6 67 7', '7 67 6 56 345 . . . .'],
+    ['. 57 57 567 3456 . . . .', '. . . . 3456 567 57 57 .'],
+    ['. . . 567 34567 67 7 . .', '. . 7 67 34567 567 . . .'],
+    ['. . . 345 6 7 7 57 67', '67 57 7 7 3456 . . . .'],
+    ['. . . . 34 45 56 67 .', '. 67 56 45 34 . . . .'],
+    ['. . . . 345 456 4567 5 56', '. . 56 5 34567 456 45 . .'],
+    ['. . 67 67 34567 67 67 . .', '. . . 567 3456 567 . . .'],
+    ['7 67 567 4567 3456 . . . .', '. . . . 3456 4567 567 67 7'],
+    ['. . . 34 345 456 567 7 .', '. 7 567 456 345 34 . . .'],
+    ['. . . . 34567 . 3456 . .', '. . 3456 . 34567 . . . .'],
+    ['. . . . 3456 6 6 67 6', '. 6 67 6 3456 . . . .'],
+    ['. . . 345 456 56 67 67 .', '. 67 67 56 3456 45 . . .'],
+  ];
+  const legs = [
+    ['23 34 4 45 .','23 23 2 12 .'],
+    ['123 13 14 25 .','123 13 23 14 .'],
+    ['23 34 5 56 .','23 34 4 34 .'],
+    ['12 12 12 123 .','12 23 23 234 .'],
+    ['123 24 34 23 .','123 24 45 56 .'],
+    ['2 23 2 1 .','2 23 3 4 .'],
+    ['123 1234 24 35 .','123 1234 14 24 .'],
+    ['23 3 34 45 5','23 3 23 12 1'],
+    ['012 03 04 05 .','012 03 02 01 .'],
+    ['23 34 45 . .','23 2 12 . .'],
+    ['123 13 24 24 35','123 13 13 24 13'],
+    ['2 23 34 4 34','2 23 34 4 45'],
+  ];
+  const eyes = [
+    ['23','23'],['3','23'],['23','2'],['12','12'],
+    ['012','12'],['2','2'],['23','12'],['13','13']
+  ];
+  const parts = [shells,crowns,arms,legs,eyes];
+  const firstArcade = 456;
+  // One hexadecimal digit per part and one for the face detail. The
+  // unused interval between adjacent values catches malformed codes.
+  const stride = gridBase / (1n << 24n);
+  const retroValue = (traits,tint) => BigInt(firstArcade+tint)*gridBase +
+    BigInt(traits.reduce((n,d)=>n*16+d,0))*stride;
+
+  function retroFrame(traits, palette, pose) {
+    const [shell, crown, arm, leg, face, trim] = traits;
+    const [body, light, dark] = palette;
+    const frame = Array.from({length:15},()=>Array(15).fill(null));
+    function line(y, digits, colour = body) {
+      for (const d of digits) if (d !== '.') mirror(frame[y],7-Number(d),colour);
+    }
+    function stamp(top, pattern) {
+      pattern.split(' ').forEach((row,i) => line(top+i,row));
+    }
+    stamp(0,crowns[crown]);
+    stamp(3,arms[arm][pose]);
+    stamp(10,legs[leg][pose]);
+    shells[shell].forEach((r,i) => {
+      for(let d=0;d<=r;d++) mirror(frame[4+i],7-d,body);
+    });
+    const y = 6 + (trim & 1);
+    line(y,eyes[face][0],eye);
+    line(y+1,eyes[face][1],eye);
+    if (face === 4) line(y+1,'0',light);
+    if (trim & 2) line(5,'0',light);
+    if (trim & 4) line(10,trim & 8?'1':'0',null);
+    else if (trim & 8) line(9,'01',eye);
+    // Use a restrained two-edge bevel so the silhouette reads as one
+    // colour at battle size. No interpolation or glow on the eye cutouts.
+    for (let row=0; row<15; row++) for (let x=0;x<15;x++) {
+      if (frame[row][x] !== body) continue;
+      if (row<6 && !frame[row-1]?.[x] && row!==y-1) frame[row][x]=light;
+      else if (row>=9 && !frame[row+1]?.[x] && frame[row-1]?.[x]) frame[row][x]=dark;
+    }
+    return frame;
+  }
+
+  function retroSprite(traits,tint) {
+    const palette = colours[tint].slice();
+    const code = fixedCode(retroValue(traits,tint));
+    return {rows:15,cols:15,style:'arcade',traits,tint,code,name:petName(code),palette,
+      frames:[retroFrame(traits,palette,0),retroFrame(traits,palette,1)]};
+  }
+
+  function readRetro(value,header) {
+    const payload = value % gridBase;
+    if (header>=firstArcade+colours.length || payload%stride!==0n) return null;
+    let n = Number(payload/stride);
+    if (n >= 0x1000000) return null;
+    const traits = Array(6);
+    for (let i=5;i>=0;i--) { traits[i]=n%16; n=Math.floor(n/16); }
+    if (parts.some((set,i) => traits[i]>=set.length)) return null;
+    return retroSprite(traits,header-firstArcade);
+  }
+
+  // Deal each feature independently, cycling through all choices before
+  // reshuffling. Reject repeated outlines regardless of colour or facial detail.
+  const recentOutlines = new Set();
+  function retroWave(rows,cols,scheme) {
+    const decks = parts.map(()=>[]);
+    const aliens = [], names = new Set(), outlines = new Set();
+    const usedTints = [], tones = [];
+    const bands = shuffle([0,1,2,3,4,5,6,7]).map(h => h + 8*Math.floor(Math.random()*3));
+    for (let i=0;i<rows*cols;i++) {
+      if (!tones.length) tones.push(...shuffle([0,1,2,3,4,5,6,7]));
+      const match = tones.findIndex(c=>c!==usedTints[i-1] && c!==usedTints[i-cols]);
+      const hue = tones.splice(Math.max(0,match),1)[0];
+      usedTints.push(hue);
+      const tint = scheme === 'green' ? 15 : scheme === 'rows' ? bands[Math.floor(i/cols)] :
+        hue + 8*Math.floor(Math.random()*3);
+      let sprite, outline;
+      for(let trial=0;trial<64;trial++) {
+        const traits = parts.map((set,k)=>{
+          if (!decks[k].length) decks[k]=shuffle(set.map((_,id)=>id));
+          return decks[k].pop();
+        });
+        traits.push(Math.floor(Math.random()*16));
+        sprite = retroSprite(traits,tint);
+        outline = sprite.frames[0].map(row=>row.slice(0,8).reduce((m,s)=>m*2+Number(!!s),0)).join(',');
+        if (!outlines.has(outline) && !recentOutlines.has(outline) && !names.has(sprite.name)) break;
+      }
+      outlines.add(outline); names.add(sprite.name);
+      aliens.push({row:Math.floor(i/cols),col:i%cols,sprite});
+    }
+    recentOutlines.clear();
+    for(const outline of outlines) recentOutlines.add(outline);
+    return {rows,cols,aliens};
+  }
+
   function alienCode(sprite) {
+    if (sprite?.style === 'arcade') return fixedCode(retroValue(sprite.traits,sprite.tint));
     if (!sprite?.frames?.[0] || !Array.isArray(sprite.palette)) return null;
     const { cols, rows, palette } = sprite;
     if (cols !== rows || ![6, 7, 8].includes(cols)) return null;
@@ -167,6 +311,10 @@
         value = value * 5n + BigInt(digit);
       }
     }
+    return fixedCode(value);
+  }
+
+  function fixedCode(value) {
     let code = '';
     for (; value; value /= 62n) code = alphabet[Number(value % 62n)] + code;
     return code.padStart(14, '0');
@@ -178,6 +326,7 @@
     let value = 0n;
     for (const c of code) value = value * 62n + BigInt(alphabet.indexOf(c));
     const header = Number(value / gridBase);
+    if (header >= firstArcade) return readRetro(value, header);
     const classic = header < firstNew;
     const palette = classic ? legacy[header % legacy.length] : colours[header - firstNew];
     if (!palette) return null;
@@ -293,14 +442,13 @@
     return alienFromCode(best);
   }
 
-  function generateBoard(count = 24, style = 'modern') {
+  function generateBoard(count = 24, style = 'arcade', scheme = 'varied') {
     const dimensions = {18:6, 20:5, 24:6, 28:7, 32:8, 35:7, 40:8};
     const cols = dimensions[count] || 6;
     const rows = dimensions[count] ? count / cols : 4;
+    if (style === 'arcade') return retroWave(rows,cols,scheme);
     const classicSize = style === 'classic' || style === 'mixed' ? 6 + Math.floor(Math.random() * 3) : 0;
     const offset = style === 'mixed' ? Math.floor(Math.random() * 2) : 0;
-    const preset = !classicSize && firstBoard && rows * cols === 24;
-    firstBoard = false;
     const aliens = [];
     const used = new Set();
     const names = new Set();
@@ -317,14 +465,14 @@
         continue;
       }
       if (!deck.length) deck = shuffle(shapes.slice());
-      const shape = preset ? shapes[order[i]] : deck.pop();
+      const shape = deck.pop();
       if (!tones.length) tones = shuffle([0,1,2,3,4,5,6,7]);
       const slot = tones.findIndex(h => h !== hues[i - 1] && h !== hues[i - cols]);
       const hue = tones.splice(slot, 1)[0];
       hues[i] = hue;
       let sprite;
       for (let attempt = 0; attempt < 12; attempt++) {
-        sprite = design(shape, colours[preset ? opening[i] : hue + 8 * Math.floor(Math.random() * 3)]);
+        sprite = design(shape, colours[hue + 8 * Math.floor(Math.random() * 3)]);
         if (!used.has(sprite.code) && !names.has(sprite.name)) break;
       }
       if (used.has(sprite.code)) {
@@ -348,9 +496,6 @@
   const profile = rows => rows[1] + rows[2].slice(0, 3) + rows[3] + rows[4] + rows[5].slice(0, 3) + rows[6];
   const species = new Map(shapes.map((shape, id) => [profile(shape), id]));
   const order = [5,0,8,2,4,6,12,3,9,1,13,23,10,22,20,14,17,15,19,11,18,16,21,7];
-  const opening = [0,10,11,1,3,12,9,4,8,10,11,1,3,2,12,9,0,10,8,11,1,19,12,10];
-  let firstBoard = true;
-
   function speciesOf(frame, palette) {
     const ink = [null, ...palette, eye];
     const rows = frame.map(row => row.slice(0, 4).map(c => '.X+-o'[ink.indexOf(c)]).join(''));
@@ -535,12 +680,21 @@
   // high-density displays without issuing dozens of draw calls per invader.
   const cache = new WeakMap();
   function raster(sprite, frame) {
-    const side = sprite.species == null ? sprite.cols * 6 : 24;
+    const retro = sprite.style === 'arcade';
+    const side = retro ? 15 : sprite.species == null ? sprite.cols * 6 : 24;
     const image = typeof OffscreenCanvas === 'function'
       ? new OffscreenCanvas(side, side)
       : document.createElement('canvas');
     image.width = image.height = side;
     const ctx = image.getContext('2d');
+    if (retro) {
+      frame.forEach((row,y) => row.forEach((cell,x) => {
+        if (!cell) return;
+        ctx.fillStyle=cell;
+        ctx.fillRect(x,y,1,1);
+      }));
+      return image;
+    }
     if (sprite.species != null) {
       detailedArt(ctx, sprite, Number(frame !== sprite.frames[0]));
       return image;

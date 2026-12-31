@@ -9,10 +9,10 @@
   <link rel="icon" href="assets/alien.svg">
   <link rel="preload" as="image" href="assets/outer-space.webp">
   <link rel="preload" as="font" type="font/woff2" href="assets/jersey.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2.0">
-  <script src="aliens.js?v=2.0" defer></script>
-  <script src="combat.js?v=2.0" defer></script>
-  <script src="game.js?v=2.0" defer></script>
+  <link rel="stylesheet" href="style.css?v=2.1">
+  <script src="aliens.js?v=2.1" defer></script>
+  <script src="combat.js?v=2.1" defer></script>
+  <script src="game.js?v=2.1" defer></script>
 </head>
 <body>
   <div id="space" aria-hidden="true"></div>
@@ -30,7 +30,7 @@
     <section id="formation" aria-label="Extraterrestres à adopter"></section>
     <p id="hint" aria-live="polite"></p>
     <div class="actions">
-      <button class="block" id="generate"><i data-icon="dice"></i>Générer</button>
+      <button class="block" id="generate" aria-keyshortcuts="G" title="Nouvelle formation (G)"><i data-icon="dice"></i>Générer</button>
       <button class="block primary" id="play"><i data-icon="play"></i>JOUER</button>
       <button class="block" id="shelf"><i data-icon="heart"></i>Collection</button>
     </div>
@@ -70,7 +70,10 @@
           <select id="count"><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option><option>35</option><option>40</option></select>
         </div>
         <div class="row"><label for="style">Style des aliens</label>
-          <select id="style"><option value="modern">Illustré</option><option value="classic">Original</option><option value="mixed">Mixte</option></select>
+          <select id="style"><option value="arcade">Rétro</option><option value="modern">Illustré</option><option value="classic">Original</option><option value="mixed">Mixte</option></select>
+        </div>
+        <div class="row" id="paletteOptions"><label for="scheme">Couleurs</label>
+          <select id="scheme"><option value="varied">Variées</option><option value="rows">Par rangée</option><option value="green">Vert</option></select>
         </div>
         <div class="row"><label for="difficulty">Difficulté</label>
           <select id="difficulty"><option value="chill">Détente</option><option value="normal">Arcade</option><option value="onslaught">Assaut</option></select>
@@ -81,7 +84,7 @@
         <button class="block primary wide" id="apply">Appliquer</button>
       </section>
       <section id="guide" hidden>
-        <p>Choisis un alien pour l’adopter. <strong>Générer</strong> crée une autre formation. <strong>Jouer</strong> lance le combat contre les aliens à l’écran.</p>
+        <p>Choisis un alien pour l’adopter. Appuie sur <strong>Générer</strong> ou sur la touche <strong>G</strong> pour créer une autre formation. <strong>Jouer</strong> lance le combat contre les aliens à l’écran.</p>
         <p><strong>Sur écran tactile</strong>, glisse le doigt pour viser et tirer ou maintiens les commandes sous le jeu. Le bouton AUTO active ou désactive le tir automatique.</p>
         <p><strong>Au clavier</strong>, déplace-toi avec les flèches ou A et D. Maintiens Espace pour tirer. Appuie sur P ou Échap pour faire une pause.</p>
         <p>Élimine les aliens avant qu’ils atteignent la ligne pointillée. Les abris verts bloquent les tirs ennemis et laissent passer les tiens.</p>

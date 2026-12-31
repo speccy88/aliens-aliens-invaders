@@ -43,7 +43,7 @@ test('collection codes preserve legacy and modern colours and poses', () => {
 test('all formation sizes use unique cells and reversible symmetric sprites', () => {
   const {generateBoard, alienCode, alienFromCode} = load('aliens.js');
   for (const count of [24, 18, 20, 28, 32, 35, 40]) {
-    const {cols, rows, aliens} = generateBoard(count);
+    const {cols, rows, aliens} = generateBoard(count,'modern');
     assert.equal(cols * rows, count);
     assert.equal(aliens.length, count);
     assert.equal(new Set(aliens.map(a => a.sprite.code)).size, count);
