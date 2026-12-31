@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.12/lib/p5.js"></script>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Alien's Aliens: Invasion</title>
+  </head>
+  <body>
+    <main class="page">
+      <div class="app-shell">
+        <section class="stage-column">
+          <section id="canvasWrap" class="canvas-wrap">
+            <div id="previewBoard" class="preview-board" hidden></div>
+            <div id="debugError" class="debug-error" hidden></div>
+            <div id="gameOverlay" class="game-overlay" hidden>
+              <div class="game-overlay__panel">
+                <h2 id="overlayTitle">Wave Lost</h2>
+                <p id="overlayBody">Retry this invasion or generate a new alien batch.</p>
+                <p id="overlayHint">Press Enter to retry quickly.</p>
+              </div>
+            </div>
+          </section>
+          <div id="battleToolbar" class="battle-toolbar" hidden>
+            <button id="returnButton" type="button" class="secondary battle-toolbar__button">Return To Menu</button>
+          </div>
+          <section id="petShelf" class="pet-shelf">
+            <div class="pet-shelf__header">
+              <div>
+                <p class="pet-shelf__eyebrow">Alien Pets</p>
+                <h2 id="petShelfTitle" class="pet-shelf__title">No pets yet</h2>
+              </div>
+              <p class="pet-shelf__hint">Click an alien in preview to adopt it.</p>
+            </div>
+            <div class="pet-shelf__tools">
+              <input id="petCodeInput" class="pet-code-input" type="text" maxlength="14" placeholder="ENTER PET CODE">
+              <button id="petCodeButton" type="button" class="secondary pet-code-button">Adopt Code</button>
+            </div>
+            <div id="petList" class="pet-list">
+              <div class="pet-empty">Click an alien in preview mode to save it here.</div>
+            </div>
+          </section>
+        </section>
+        <aside class="panel">
+          <p class="eyebrow">Made with p5.js</p>
+          <h1>Alien's Aliens</h1>
+          <p class="intro">
+            Roll a custom invasion, then fight that exact alien batch in a browser arcade game.
+          </p>
+          <div class="controls">
+            <button id="fightButton" type="button">Fight Them</button>
+            <button id="regenButton" type="button" class="secondary">Make New Aliens</button>
+          </div>
+          <div class="config-bar">
+            <label class="config-item" for="minAliensInput">
+              <span>Min Aliens</span>
+              <div class="config-inline">
+                <input id="minAliensInput" type="range" min="18" max="40" step="2" value="24">
+                <strong id="minAliensValue">24</strong>
+              </div>
+            </label>
+            <label class="config-item" for="difficultySelect">
+              <span>Difficulty</span>
+              <select id="difficultySelect">
+                <option value="chill">Chill</option>
+                <option value="normal" selected>Arcade</option>
+                <option value="onslaught">Onslaught</option>
+              </select>
+            </label>
+            <label class="config-item toggle-item" for="bossModeToggle">
+              <span>Boss Mode</span>
+              <input id="bossModeToggle" type="checkbox" checked>
+            </label>
+            <label class="config-item toggle-item" for="animatedToggle">
+              <span>Animated</span>
+              <input id="animatedToggle" type="checkbox" checked>
+            </label>
+            <label class="config-item toggle-item" for="showErrorsToggle">
+              <span>Show Errors</span>
+              <input id="showErrorsToggle" type="checkbox" checked>
+            </label>
+          </div>
+          <div class="status-row">
+            <span id="modePill" class="mode-pill">Preview Bay</span>
+            <p id="statusText" class="status-text">
+              Preview the next invasion, then press fight when you're ready.
+            </p>
+          </div>
+          <p class="footer-note">
+            In battle, move with arrow keys or A/D, fire with space, and survive the shields, boss phases, and mystery-ship chaos.
+          </p>
+        </aside>
+      </div>
+    </main>
+    <script src="sketch.js"></script>
+  </body>
+</html>
