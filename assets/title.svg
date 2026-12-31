@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-46 -4 1116 178" role="img" aria-label="ALIEN’S ALIENS">
+<title>ALIEN’S ALIENS</title>
+<defs>
+<linearGradient id="face" x2="0" y2="1">
+<stop stop-color="#fff7cd"/><stop offset=".44" stop-color="#ffe5a1"/>
+</linearGradient>
+<linearGradient id="edge" x2="0" y2="1">
+<stop stop-color="#fffefa"/><stop offset=".38" stop-color="#ffeeb5"/><stop offset=".5" stop-color="#ffac9d"/><stop offset="1" stop-color="#ff6da0"/>
+</linearGradient>
+<path id="title" fill-rule="evenodd" clip-rule="evenodd" d="M28 10 72 8 70 18 79 17 76 29 83 29 79 47 85 47 79 69 86 69 70 138 37 141 42 118 38 119 41 107 7 110 3 122 -1 123 -8 146 -41 150 -19 77 -13 76 -6 52 0 52 6 33 13 33 16 20 25 20zM31 39 54 38 50 50 55 50 47 79 15 81 24 52 28 51zM110 7 138 6 118 99 159 96 152 130 81 137zM186 4 214 4 194 127 163 129zM224 3 292 2 289 28 247 29 244 49 278 48 275 73 241 74 238 95 281 93 278 121 204 126zM302 2 328 1 327 11 335 11 334 24 342 24 341 36 349 36 348 48 356 48 360 1 388 1 380 117 352 117 353 107 345 107 346 94 337 95 339 82 330 82 331 71 323 71 318 119 288 120zM398 1 419 0 418 21 412 21 411 32 396 32 396 27 402 27 403 19 397 19zM442 0 497 0 497 9 506 9 506 31 483 31 483 23 454 23 454 41 467 41 467 45 485 45 485 51 497 51 497 60 506 60 506 98 497 98 497 107 488 107 488 114 431 115 432 106 421 106 422 82 446 82 446 90 475 90 476 72 463 72 463 68 444 68 444 63 432 63 433 55 424 55 426 17 434 17 435 9 442 9zM574 0 618 0 618 9 628 9 628 19 635 20 636 35 642 35 644 56 650 56 655 117 623 116 621 96 617 96 617 85 583 85 584 95 579 95 580 115 548 115 547 54 553 54 553 34 559 34 558 19 566 19 565 8 574 9zM586 25 608 26 609 36 613 36 614 61 583 61 582 36 586 36zM656 1 684 1 692 86 732 88 736 120 665 117zM732 2 760 3 777 123 746 121zM770 3 838 4 843 32 801 30 804 50 838 52 843 78 808 76 812 97 855 100 861 129 787 124zM848 5 874 5 876 16 884 16 887 30 895 30 898 44 906 45 909 58 917 58 906 7 934 7 965 139 937 136 934 124 926 123 923 109 914 109 911 95 902 94 900 81 891 81 902 133 872 130zM960 8 1015 11 1018 22 1027 22 1035 49 1011 47 1009 37 980 36 986 57 999 58 1000 63 1019 64 1021 71 1033 72 1036 84 1046 85 1059 130 1050 129 1054 140 1044 139 1046 148 987 141 985 130 974 129 967 102 992 104 994 114 1025 117 1019 96 1006 94 1005 89 984 88 983 82 971 81 969 71 960 70 950 27 958 27 955 18 962 18z"/>
+<clipPath id="mask" clip-rule="evenodd"><use xlink:href="#title"/></clipPath>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ff797a"/><stop offset=".6" stop-color="#fa196d"/><stop offset="1" stop-color="#f21762"/></linearGradient>
+</defs>
+<g stroke-linejoin="miter">
+<g fill="#16085d" stroke="#12073f" stroke-width="4">
+<use xlink:href="#title" y="20"/>
+<use xlink:href="#title" y="15"/>
+<use xlink:href="#title" y="10"/>
+<use xlink:href="#title" y="5"/>
+</g>
+<g fill="#290d85" stroke="#290d85" stroke-width="1">
+<use xlink:href="#title" y="17"/>
+<use xlink:href="#title" y="13"/>
+<use xlink:href="#title" y="9"/>
+<use xlink:href="#title" y="5"/>
+</g>
+<use xlink:href="#title" y="3" fill="#be005f" stroke="#be005f" stroke-width="2"/>
+<use xlink:href="#title" fill="url(#face)" stroke="url(#edge)" stroke-width="3"/>
+<g clip-path="url(#mask)">
+<path d="M-48 74Q512 28 1072 74V170H-48Z" fill="url(#pink)"/>
+<path d="M-48 103Q512 46 1072 103V170H-48Z" fill="#ff0260" opacity=".38"/>
+<path d="M-48 80Q512 33 1072 80V90Q512 42 -48 90Z" fill="#fff1bd" opacity=".095"/>
+</g>
+<path fill="#fff1ba" stroke="#fff9ec" stroke-width="2" d="M398 1 419 0 418 21 412 21 411 32 396 32 396 27 402 27 403 19 397 19z"/></g></svg>
