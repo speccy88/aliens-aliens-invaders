@@ -202,11 +202,73 @@
   ];
   const parts = [shells,crowns,arms,legs,eyes];
   const firstArcade = 456;
+  // Headers 456–479 retain the original single-colour sprites.
+  const firstMulticolor = 480;
   // One hexadecimal digit per part and one for the face detail. The
   // unused interval between adjacent values catches malformed codes.
   const stride = gridBase / (1n << 24n);
-  const retroValue = (traits,tint) => BigInt(firstArcade+tint)*gridBase +
+  const retroValue = (traits,tint,multicolor) => BigInt((multicolor ? firstMulticolor : firstArcade)+tint)*gridBase +
     BigInt(traits.reduce((n,d)=>n*16+d,0))*stride;
+
+  // Each of the eight shell hues has three pairs of trim colours. Index
+  // from the stored traits so that both poses and restored pets match.
+  const accents = [
+    [['#9053ff','#ffde43'], ['#ff4796','#ffdf53'], ['#646bff','#ff8249']],
+    [['#36edff','#ffdf57'], ['#ff5983','#51ffd9'], ['#824fff','#baff42']],
+    [['#794cff','#47fff1'], ['#35e1ff','#ffeb65'], ['#ff8540','#71ffe5']],
+    [['#ff455f','#4ffffa'], ['#9b53ff','#5affda'], ['#3685ff','#ff4979']],
+    [['#775aff','#ffdc39'], ['#ff507e','#ffe342'], ['#278cff','#ff8046']],
+    [['#ff5db0','#fff15a'], ['#8d4dff','#77ffee'], ['#ff842f','#7dffea']],
+    [['#ff3686','#4efffc'], ['#814aff','#ffe840'], ['#328aff','#ffec50']],
+    [['#22b5fa','#ff517d'], ['#8f53ff','#4ffff4'], ['#ff644f','#fff273']]
+  ];
+
+  function paintMarkings(frame, traits, palette) {
+    const [shell,crown,,leg,face,trim] = traits;
+    const [body,light,shade,secondary,accent] = palette;
+    const pattern = (shell + crown + trim) % 4;
+    const eyeRow = 6 + (trim & 1);
+    const firstRow = frame.findIndex(row => row.some(Boolean));
+    const lastRow = frame.findLastIndex(row => row.some(Boolean));
+    for (let y=0; y<15; y++) {
+      const radius = shells[shell][y-4];
+      for (let d=0; d<=7; d++) {
+        const x = 7-d, pixel = frame[y][x];
+        if (!pixel || pixel === eye) continue;
+        let ink = body;
+        if (d <= radius) {
+          // Carapace markings stay anchored to the head as the limbs move.
+          if (pattern === 0) {
+            if (y <= 5 && d >= 2) ink = secondary;
+            if ((y === 5 && d <= 1) || (y === 4 && !d)) ink = accent;
+          } else if (pattern === 1) {
+            if ((d === 0 && y <= 6) || (d === 1 && y === 4)) ink = accent;
+            if (d === radius && d >= 3) ink = secondary;
+          } else if (pattern === 2) {
+            if (y === 4 || (y === 5 && d <= 1)) ink = secondary;
+            if (y === 5 && d >= 2) ink = accent;
+          } else {
+            if ((y === 5 && d === 0) || (y === 4 && d === 1)) ink = accent;
+            if (y === 10 || (y === 9 && d >= 2)) ink = secondary;
+          }
+          if (y === eyeRow+1 && d === 4) ink = accent;
+          if (y === 10 && ink === body) ink = shade;
+          if (y === 9 && d <= 1 && (trim & 2)) ink = accent;
+          if (pixel === light && ink === body) ink = light;
+        } else if (y < 4 && d < 7) {
+          ink = y === firstRow ? accent : body;
+        } else if (y >= 11 && d < 7) {
+          ink = y === lastRow ? accent : (leg % 2 && y > 11 ? secondary : shade);
+        } else {
+          // Elbows and hands are coloured as units in both poses.
+          ink = d >= 7 || (d >= 5 && Math.abs(y-7) >= 3) ? accent : secondary;
+        }
+        mirror(frame[y],x,ink);
+      }
+    }
+    // A single catchlight leaves the small dark sockets easy to read.
+    if (face === 0 || face === 3) mirror(frame[eyeRow],face === 0 ? 5 : 6, '#ffffff');
+  }
 
   function retroFrame(traits, palette, pose) {
     const [shell, crown, arm, leg, face, trim] = traits;
@@ -231,32 +293,37 @@
     if (trim & 2) line(5,'0',light);
     if (trim & 4) line(10,trim & 8?'1':'0',null);
     else if (trim & 8) line(9,'01',eye);
-    // Use a restrained two-edge bevel so the silhouette reads as one
-    // colour at battle size. No interpolation or glow on the eye cutouts.
+    // The original bevel is also the base for multicolour markings.
     for (let row=0; row<15; row++) for (let x=0;x<15;x++) {
       if (frame[row][x] !== body) continue;
       if (row<6 && !frame[row-1]?.[x] && row!==y-1) frame[row][x]=light;
       else if (row>=9 && !frame[row+1]?.[x] && frame[row-1]?.[x]) frame[row][x]=dark;
     }
+    if (palette.length > 3) paintMarkings(frame, traits, palette);
     return frame;
   }
 
-  function retroSprite(traits,tint) {
+  function retroSprite(traits,tint,multicolor) {
     const palette = colours[tint].slice();
-    const code = fixedCode(retroValue(traits,tint));
-    return {rows:15,cols:15,style:'arcade',traits,tint,code,name:petName(code),palette,
+    if (multicolor) {
+      const variant = (Math.floor(tint/8) + traits[2] + traits[3]) % 3;
+      palette.push(...accents[tint % 8][variant]);
+    }
+    const code = fixedCode(retroValue(traits,tint,multicolor));
+    return {rows:15,cols:15,style:'arcade',traits,tint,multicolor,code,name:petName(code),palette,
       frames:[retroFrame(traits,palette,0),retroFrame(traits,palette,1)]};
   }
 
   function readRetro(value,header) {
     const payload = value % gridBase;
-    if (header>=firstArcade+colours.length || payload%stride!==0n) return null;
+    const multicolor = header >= firstMulticolor;
+    if (header>=firstMulticolor+colours.length || payload%stride!==0n) return null;
     let n = Number(payload/stride);
     if (n >= 0x1000000) return null;
     const traits = Array(6);
     for (let i=5;i>=0;i--) { traits[i]=n%16; n=Math.floor(n/16); }
     if (parts.some((set,i) => traits[i]>=set.length)) return null;
-    return retroSprite(traits,header-firstArcade);
+    return retroSprite(traits,header-(multicolor ? firstMulticolor : firstArcade),multicolor);
   }
 
   // Deal each feature independently, cycling through all choices before
@@ -281,7 +348,7 @@
           return decks[k].pop();
         });
         traits.push(Math.floor(Math.random()*16));
-        sprite = retroSprite(traits,tint);
+        sprite = retroSprite(traits,tint,scheme === 'varied' || scheme === 'rows');
         outline = sprite.frames[0].map(row=>row.slice(0,8).reduce((m,s)=>m*2+Number(!!s),0)).join(',');
         if (!outlines.has(outline) && !recentOutlines.has(outline) && !names.has(sprite.name)) break;
       }
@@ -294,7 +361,7 @@
   }
 
   function alienCode(sprite) {
-    if (sprite?.style === 'arcade') return fixedCode(retroValue(sprite.traits,sprite.tint));
+    if (sprite?.style === 'arcade') return fixedCode(retroValue(sprite.traits,sprite.tint,sprite.multicolor));
     if (!sprite?.frames?.[0] || !Array.isArray(sprite.palette)) return null;
     const { cols, rows, palette } = sprite;
     if (cols !== rows || ![6, 7, 8].includes(cols)) return null;

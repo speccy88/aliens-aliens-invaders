@@ -47,7 +47,7 @@
     prefs.retroEnabled = true;
   }
   if (![18,20,24,28,32,35,40].includes(prefs.count)) prefs.count = 24;
-  if (!['varied','rows','green'].includes(prefs.scheme)) prefs.scheme = 'varied';
+  if (!['varied','rows','solid','green'].includes(prefs.scheme)) prefs.scheme = 'varied';
   const levels = {chill:'Détente',normal:'Arcade',onslaught:'Assaut'};
   if (!Object.hasOwn(levels,prefs.difficulty)) prefs.difficulty = 'normal';
   let best = Number(read(scoreKey,0)) || 0;
